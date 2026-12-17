@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manchester pub crawl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f4,#0b1712);--card:light-dark(#fff,#12241c);--ink:light-dark(#122019,#eef3ef);--mute:light-dark(#55665c,#9fb3a7);--green:#12422f;--gold:#f5c400;--red:light-dark(#c23b22,#ff7a5c);--line:light-dark(#d9e0da,#24392f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{min-height:44px;border-radius:10px;border:0;padding:0 16px;font-weight:700;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);width:100%}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--green);color:#fff;padding:28px 0 32px}
+header h1{font-size:clamp(32px,7vw,52px)}
+#date{color:var(--gold);font-weight:700;margin:6px 0 22px}
+.now{background:#0b2c1f;border-radius:18px;padding:20px;display:grid;gap:14px}
+.now .lbl{font-size:13px;color:#cfe0d6}
+#nowName{font-size:clamp(28px,6vw,44px);color:var(--gold)}
+#nowMeta{color:#e4eee8}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.gold{background:var(--gold);color:#12201a;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;border-radius:10px;padding:0 16px;font-weight:700}
+.ghost{background:transparent;color:#fff;border:2px solid #fff6}
+#me{background:var(--card);border-bottom:1px solid var(--line);padding:16px 0}
+#me .row{align-items:end}
+#me label{display:block;font-weight:600;margin-bottom:4px}
+#me .f{flex:1 1 220px}
+#status{font-weight:600}
+.dark{background:var(--green);color:#fff}
+.warn{background:var(--red);color:#fff;padding:12px 16px;border-radius:10px;margin:14px 0;display:none}
+#crew{padding:24px 0 0}
+#crew h2{font-size:28px;margin-bottom:12px}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.pp{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.pp div{flex:1}
+.pp b{display:block}
+.pp small{color:var(--mute);font-size:13px}
+.pp.in{border-left:6px solid var(--gold)}
+.pp.home{opacity:.6}
+.pp button{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-size:14px;padding:0 12px}
+#rounds{padding:28px 0 8px}
+#rounds h2{font-size:28px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--green);color:#fff;border-radius:14px;padding:14px}
+.stat b{display:block;font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(22px,5vw,34px);color:var(--gold);line-height:1.1}
+.stat span{font-size:13px;color:#cfe0d6}
+.next{background:var(--card);border:3px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:14px}
+.next .lbl{font-size:13px;color:var(--mute)}
+#nextName{font-family:"Alfa Slab One",Georgia,serif;font-size:clamp(24px,5vw,34px);line-height:1.1}
+#nextWhy{color:var(--mute);font-size:14px}
+#rf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+#rf div{flex:1 1 120px}
+#rf label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+#rf button{flex:1 1 200px}
+.tally{display:grid;gap:8px;margin-bottom:14px}
+.tr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.tr .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.tr .bar i{display:block;height:100%;background:var(--green)}
+@media (prefers-color-scheme:dark){.tr .bar i{background:var(--gold)}}
+.tr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+#hist{list-style:none;margin:0;padding:0 0 10px}
+#hist::before{display:none}
+#hist li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+#hist li span{flex:1 1 180px}
+#hist button{min-height:36px;background:transparent;color:var(--red);border:1px solid currentColor;font-size:14px;padding:0 10px}
+main{padding:28px 0 40px}
+main h2{font-size:28px;margin-bottom:6px}
+#route{list-style:none;margin:20px 0 0;padding:0;position:relative}
+#route::before{content:"";position:absolute;left:21px;top:10px;bottom:10px;width:6px;background:var(--line);border-radius:3px}
+li.stop{position:relative;padding-left:62px;margin-bottom:18px}
+.dot{position:absolute;left:4px;top:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--card);border:4px solid var(--line);color:var(--mute)}
+.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.here .dot{background:var(--gold);border-color:var(--gold);color:#12201a;box-shadow:0 0 0 6px #f5c40044}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.here .card{border:3px solid var(--gold)}
+.card h3{font-size:22px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle;font-family:"Work Sans",sans-serif}
+.here .tag{background:var(--gold);color:#12201a}
+.done .tag{background:var(--green);color:#fff}
+.addr{color:var(--mute);margin:4px 0 10px}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px}
+.chip.me{border-color:var(--gold);font-weight:700}
+.card .row a,.card .row button{font-size:15px}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+.chk{background:var(--green);color:#fff}
+.mv{background:transparent;color:var(--red);border:2px solid currentColor}
+#admin{border-top:1px solid var(--line);padding:24px 0 48px;display:none}
+#admin h2{font-size:24px;margin-bottom:10px}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto auto auto;gap:8px;margin-bottom:8px;align-items:center}
+@media(max-width:640px){.ed{grid-template-columns:minmax(0,1fr) auto auto auto}.ed .a{grid-column:1/-1;order:5}}
+.ed button{padding:0 12px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+#addPub{background:var(--green);color:#fff;margin-top:6px}
+footer{padding:0 0 40px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1 id="title">Manchester pub crawl</h1>
+    <div id="date">Date to be set</div>
+    <p id="bus" style="margin:-10px 0 20px;color:#e4eee8;max-width:62ch"></p>
+    <div class="now">
+      <div class="lbl">The group is at</div>
+      <h2 id="nowName">Loading…</h2>
+      <div id="nowMeta"></div>
+      <div class="row">
+        <a class="gold" id="nowDir" href="#" target="_blank" rel="noopener">Directions from where I am</a>
+        <button class="ghost" id="nowCheck" type="button">I'm here, check me in</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="me">
+  <div class="wrap">
+    <div class="row">
+      <div class="f">
+        <label for="who">Who are you?</label>
+        <select id="who"><option value="">Pick your name</option></select>
+      </div>
+      <button class="dark" id="leave" type="button">I've gone home</button>
+    </div>
+    <p id="status" class="small">Pick your name to check in.</p>
+    <div class="warn" id="warn"></div>
+  </div>
+</section>
+
+<section id="crew">
+  <div class="wrap">
+    <h2>The crew</h2>
+    <p class="small">Tap "Here" to check a mate in at the current pub, so the rounds rotation knows they're out.</p>
+    <div class="crew" id="crewList"></div>
+  </div>
+</section>
+
+<section id="rounds">
+  <div class="wrap">
+    <h2>Rounds</h2>
+    <div class="stats">
+      <div class="stat"><b id="sSpend">£0.00</b><span>Group spend</span></div>
+      <div class="stat"><b id="sDrinks">0</b><span>Drinks bought</span></div>
+      <div class="stat"><b id="sRounds">0</b><span>Rounds</span></div>
+    </div>
+    <div class="next">
+      <div class="lbl">Next round is on</div>
+      <div id="nextName">Nobody's checked in yet</div>
+      <div id="nextWhy"></div>
+      <form id="rf">
+        <div><label for="buyer">Who's buying</label><select id="buyer"></select></div>
+        <div><label for="amt">Round cost (£)</label><input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="32.50"></div>
+        <div><label for="drk">Drinks</label><input id="drk" type="number" inputmode="numeric" min="1" step="1" placeholder="6"></div>
+        <button class="chk" type="submit">Log this round</button>
+      </form>
+    </div>
+    <div class="tally" id="tally"></div>
+    <details><summary>Round history</summary><ol id="hist"></ol></details>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <h2>The route</h2>
+    <p class="small">Tap "We've moved here" when the group heads to the next pub, so everyone arriving later knows where to go.</p>
+    <ol id="route"></ol>
+    <div id="home" class="small"></div>
+  </div>
+</main>
+
+<section id="admin">
+  <div class="wrap">
+    <h2>Organiser: edit the night</h2>
+    <div class="row" style="margin-bottom:14px">
+      <div style="flex:1 1 260px"><label for="eDate" class="small">Date and start time (shown at the top)</label><input id="eDate" placeholder="e.g. Saturday 10 January, from 2pm"></div>
+      <button id="saveDate" class="chk" type="button" style="align-self:end">Save date</button>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <div style="flex:1 1 260px"><label for="eNote" class="small">Travel note (shown under the date)</label><input id="eNote" placeholder="e.g. Get off the V1 at…"></div>
+      <button id="saveNote" class="chk" type="button" style="align-self:end">Save note</button>
+    </div>
+    <div id="eds"></div>
+    <button id="addPub" type="button">Add a pub</button>
+    <h2 style="margin-top:24px">The crew</h2>
+    <div id="eppl" class="row" style="margin-bottom:10px"></div>
+    <div class="row"><div style="flex:1 1 200px"><label for="newP" class="small">Add someone</label><input id="newP" maxlength="24" placeholder="Name"></div><button id="addP" class="chk" type="button" style="align-self:end">Add</button></div>
+    <p class="small">This panel shows on devices that opened the organiser link. Changes show for everyone straight away.</p>
+  </div>
+</section>
+
+<footer><div class="wrap small">Directions open your phone's map app, which uses your own location. This page can't read anyone's location itself, so checking in is a tap. Anyone can check a mate in or log a round for them.</div></footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,collection,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const fs=getFirestore(initializeApp({
+  apiKey:"AIzaSyAkmTJ9nsGWnd2ddayXCz8vJZI3HPStWms",
+  authDomain:"manchester-pub-crawl.firebaseapp.com",
+  projectId:"manchester-pub-crawl",
+  storageBucket:"manchester-pub-crawl.firebasestorage.app",
+  messagingSenderId:"427532212876",
+  appId:"1:427532212876:web:5a4d693b3f347fd778b9a9"
+}));
+
+// Same shape as the old page's database, so the rest of the code is unchanged.
+const db={
+  doc:p=>({
+    update:o=>updateDoc(doc(fs,p),o),
+    set:o=>setDoc(doc(fs,p),o),
+    delete:()=>deleteDoc(doc(fs,p)),
+    onSnapshot:(cb,er)=>onSnapshot(doc(fs,p),s=>cb({exists:s.exists(),data:()=>s.data()}),er)
+  }),
+  collection:p=>({onSnapshot:(cb,er)=>onSnapshot(collection(fs,p),cb,er)})
+};
+
+const SEED={
+  state:{title:"Manchester pub crawl",date:"Saturday 19 December · daytime",current:"",movedAt:0,
+    note:"On the V1 from Leigh: stay on to the Oxford Road Station stop. The Lass O'Gowrie on Charles Street is a short walk away. We finish at Mulligans on Southgate, a couple of minutes from the Bridge Street stop for the V1 home. Organiser: Baz."},
+  pubs:[
+    ["q01","Lass O'Gowrie","36 Charles Street, Manchester"],
+    ["q02","Joshua Brooks","106 Princess Street, Manchester"],
+    ["q03","O'Sheas","80 Princess Street, Manchester M1 6NF"],
+    ["q04","The Salisbury","Wakefield Street, Manchester"],
+    ["q05","Briton's Protection","50 Great Bridgewater Street, Manchester"],
+    ["q06","Society","Basement, 100 Barbirolli Square, Manchester M2 3BD"],
+    ["q07","Albert Schloss","Peter Street, Manchester"],
+    ["q08","The Vine Inn","Kennedy Street, Manchester"],
+    ["q09","Blinker Bar (cocktail stop)","64-72 Spring Gardens, Manchester M2 2BQ"],
+    ["q10","The Old Wellington","Cathedral Gates, Exchange Square, Manchester"],
+    ["q11","Mulligans","12 Southgate, Manchester M3 2RB"]],
+  people:["Baz","Adam","Dunc","Smith","Joshi","Curran","Ste","Stu","Martin"]
+};
+async function seedIfEmpty(){
+  const s=await getDocs(collection(fs,'pubs'));
+  if(!s.empty)return;
+  const b=writeBatch(fs);
+  b.set(doc(fs,'crawl/state'),SEED.state);
+  SEED.pubs.forEach(([id,name,address],i)=>b.set(doc(fs,'pubs/'+id),{name,address,order:i+1}));
+  SEED.people.forEach((n,i)=>b.set(doc(fs,'people/'+n.toLowerCase()),{name:n,order:i+1,pub:'',at:0}));
+  await b.commit();
+}
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mapQ=p=>encodeURIComponent(p.name+', '+p.address);
+const dirUrl=p=>'https://www.google.com/maps/dir/?api=1&destination='+mapQ(p)+'&travelmode=walking';
+const searchUrl=p=>'https://www.google.com/maps/search/?api=1&query='+mapQ(p);
+const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/60000);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);return h+'h '+(m%60)+'m ago'};
+const hm=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+const gbp=n=>'£'+(+n||0).toFixed(2);
+
+let isOwner=false;
+try{if(new URLSearchParams(location.search).has('organiser'))localStorage.setItem('crawlOrg','1');isOwner=localStorage.getItem('crawlOrg')==='1'}catch(e){isOwner=new URLSearchParams(location.search).has('organiser')}
+let pubs=[],state={},people=[],rounds={};
+let me='';try{me=localStorage.getItem('crawlMe')||''}catch(e){}
+
+const loadTimer=setTimeout(()=>{if(!pubs.length)warn("Couldn't load the live crawl. Check your signal and refresh the page.")},10000);
+function warn(m){const w=$('warn');w.textContent=m;w.style.display=m?'block':'none'}
+const person=id=>people.find(p=>p.id===id);
+const nameOf=id=>person(id)?.name||'Someone';
+const pubName=id=>pubs.find(p=>p.id===id)?.name||'';
+const out=p=>p.pub&&p.pub!=='home';
+
+function fillSelect(sel,val,blank){
+  const opts=(blank?'<option value="">'+blank+'</option>':'')+people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('');
+  if(sel.dataset.o!==opts){sel.innerHTML=opts;sel.dataset.o=opts}
+  if(document.activeElement!==sel)sel.value=val||'';
+}
+
+function render(){
+  const cur=pubs.findIndex(p=>p.id===state.current);
+  const now=pubs[cur];
+  $('title').textContent=state.title||'Manchester pub crawl';
+  $('date').textContent=state.date||'Date to be set';
+  $('bus').textContent=state.note||'';
+  $('nowName').textContent=now?now.name:(pubs.length?'Not started yet':'Loading…');
+  const here=people.filter(p=>p.pub&&p.pub===state.current);
+  $('nowMeta').textContent=now?(now.address+' · moved here '+ago(state.movedAt)+' · '+here.length+' checked in'):(pubs.length?'First stop: '+pubs[0].name:'');
+  const target=now||pubs[0];
+  const d=$('nowDir');
+  if(target){d.href=dirUrl(target);d.style.visibility='visible'}else d.style.visibility='hidden';
+  $('nowCheck').disabled=!target;
+
+  fillSelect($('who'),me,'Pick your name');
+
+  $('route').innerHTML=pubs.map((p,i)=>{
+    const cls=i===cur?'here':(cur>=0&&i<cur?'done':'');
+    const tag=i===cur?'<span class="tag">We\'re here</span>':(cls==='done'?'<span class="tag">Done</span>':'');
+    const ppl=people.filter(x=>x.pub===p.id).sort((a,b)=>a.at-b.at)
+      .map(x=>'<span class="chip'+(x.id===me?' me':'')+'">'+esc(x.name)+' · '+hm(x.at)+'</span>').join('');
+    return '<li class="stop '+cls+'"><div class="dot">'+(i+1)+'</div><div class="card">'+
+      '<h3>'+esc(p.name)+tag+'</h3><div class="addr">'+esc(p.address)+'</div>'+
+      (ppl?'<div class="ppl">'+ppl+'</div>':'<div class="ppl small">Nobody checked in here yet</div>')+
+      '<div class="row"><a class="lnk" target="_blank" rel="noopener" href="'+dirUrl(p)+'">Directions</a>'+
+      '<a class="lnk" target="_blank" rel="noopener" href="'+searchUrl(p)+'">Map</a>'+
+      '<button class="chk" data-ck="'+esc(p.id)+'" type="button">Check in</button>'+
+      (i!==cur?'<button class="mv" data-mv="'+esc(p.id)+'" type="button">We\'ve moved here</button>':'')+
+      '</div></div></li>'}).join('');
+
+  const gone=people.filter(p=>p.pub==='home').map(p=>p.name);
+  $('home').textContent=gone.length?'Gone home: '+gone.join(', '):'';
+
+  $('crewList').innerHTML=people.map(p=>{
+    const st=p.pub==='home'?'Gone home':out(p)?(pubName(p.pub)+' · '+hm(p.at)):'Not here yet';
+    const cls=p.pub==='home'?' home':out(p)?' in':'';
+    return '<div class="pp'+cls+'"><div><b>'+esc(p.name)+(p.id===me?' (you)':'')+'</b><small>'+esc(st)+'</small></div>'+
+      (p.pub!==state.current&&state.current?'<button type="button" data-here="'+esc(p.id)+'">Here</button>':'')+
+      (out(p)?'<button type="button" data-gone="'+esc(p.id)+'" aria-label="Mark '+esc(p.name)+' as gone home">Home</button>':'')+'</div>'}).join('');
+
+  const mine=person(me);
+  $('status').textContent=!mine?'Pick your name to check in.':mine.pub==='home'?'You\'re marked as gone home.':out(mine)?'You\'re checked in at '+pubName(mine.pub)+' ('+hm(mine.at)+').':'You haven\'t checked in yet.';
+
+  renderRounds();
+  if(isOwner)renderAdmin();
+}
+
+function stats(){
+  const list=Object.entries(rounds).map(([id,r])=>({id,...r})).sort((a,b)=>a.at-b.at);
+  const per={};people.forEach(p=>per[p.id]={spent:0,rounds:0,drinks:0,last:0});
+  list.forEach(r=>{const p=per[r.by]??={spent:0,rounds:0,drinks:0,last:0};p.spent+=+r.amount||0;p.rounds++;p.drinks+=+r.drinks||0;p.last=Math.max(p.last,r.at||0)});
+  let pool=people.filter(out);
+  if(!pool.length)pool=people.filter(p=>p.pub!=='home');
+  pool=pool.map(p=>p.id).sort((a,b)=>per[a].rounds-per[b].rounds||per[a].last-per[b].last||(person(a).order||0)-(person(b).order||0));
+  return {list,per,next:pool[0]};
+}
+
+function renderRounds(){
+  const {list,per,next}=stats();
+  $('sSpend').textContent=gbp(list.reduce((s,r)=>s+(+r.amount||0),0));
+  $('sDrinks').textContent=list.reduce((s,r)=>s+(+r.drinks||0),0);
+  $('sRounds').textContent=list.length;
+  if(next){
+    $('nextName').textContent=next===me?"It's your round!":nameOf(next);
+    const r=per[next].rounds;
+    $('nextWhy').textContent=r?('Has bought '+r+' round'+(r>1?'s':'')+', the fewest of anyone still out'):"Hasn't bought a round yet";
+  }else{$('nextName').textContent='Add the crew to start';$('nextWhy').textContent=''}
+  const buyer=$('buyer');
+  if(!buyer.dataset.touched)fillSelect(buyer,next||me,'');else fillSelect(buyer,buyer.value,'');
+  const ids=Object.keys(per).filter(id=>person(id)).sort((a,b)=>per[b].spent-per[a].spent);
+  const max=Math.max(1,...ids.map(id=>per[id].spent));
+  $('tally').innerHTML=ids.map(id=>{const p=per[id];return '<div class="tr"><span class="nm">'+esc(nameOf(id))+'</span><span class="bar"><i style="width:'+(p.spent/max*100).toFixed(1)+'%"></i></span><span>'+gbp(p.spent)+' · '+p.drinks+' drinks</span></div>'}).join('');
+  $('hist').innerHTML=list.slice().reverse().map(r=>'<li><span><b>'+esc(person(r.by)?.name||r.nick||'Someone')+'</b> · '+gbp(r.amount)+' · '+(+r.drinks||0)+' drinks'+(pubName(r.pub)?' · '+esc(pubName(r.pub)):'')+' · '+hm(r.at)+'</span>'+
+    '<button type="button" data-rd="'+esc(r.id)+'">Remove</button></li>').join('')||'<li><span class="small">No rounds yet.</span></li>';
+}
+
+function renderAdmin(){
+  $('admin').style.display='block';
+  if(document.activeElement!==$('eDate'))$('eDate').value=state.date||'';
+  if(document.activeElement!==$('eNote'))$('eNote').value=state.note||'';
+  $('eppl').innerHTML=people.map(p=>'<span class="chip">'+esc(p.name)+' <button type="button" data-delp="'+esc(p.id)+'" aria-label="Remove '+esc(p.name)+'" style="min-height:32px;padding:0 8px;background:transparent;color:var(--red)">✕</button></span>').join('');
+  const a=document.activeElement;if(a&&$('eds').contains(a))return;
+  $('eds').innerHTML=pubs.map((p,i)=>'<div class="ed" data-id="'+esc(p.id)+'">'+
+    '<input aria-label="Pub name" class="n" id="n_'+esc(p.id)+'" value="'+esc(p.name)+'">'+
+    '<input aria-label="Address" class="a" id="a_'+esc(p.id)+'" value="'+esc(p.address)+'">'+
+    '<button type="button" data-up="'+i+'" aria-label="Move up">↑</button>'+
+    '<button type="button" data-sv="'+esc(p.id)+'">Save</button>'+
+    '<button type="button" data-del="'+esc(p.id)+'" aria-label="Remove">✕</button></div>').join('');
+}
+
+const fail=m=>()=>warn(m+" Check your signal and try again.");
+function setPerson(id,pub){
+  if(!id){$('who').focus();return warn('Pick your name first.')}
+  warn('');
+  return db.doc('people/'+id).update({pub,at:Date.now()}).catch(fail("Couldn't check in."));
+}
+async function moveTo(pub){
+  try{await db.doc('crawl/state').update({current:pub,movedAt:Date.now()});if(me)setPerson(me,pub)}
+  catch(e){fail("Couldn't move the group.")()}
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.ck)setPerson(me,d.ck);
+  else if(d.mv)moveTo(d.mv);
+  else if(d.here)setPerson(d.here,state.current);
+  else if(d.gone)setPerson(d.gone,'home');
+  else if(d.rd){b.blur();db.doc('rounds/'+d.rd).delete().catch(fail("Couldn't remove that round."))}
+  else if(b.id==='nowCheck'){const t=state.current||pubs[0]?.id;if(t)setPerson(me,t)}
+  else if(b.id==='leave')setPerson(me,'home');
+  else if(b.id==='saveDate')db.doc('crawl/state').update({date:$('eDate').value.trim()}).catch(()=>warn("Couldn't save the date."));
+  else if(b.id==='saveNote')db.doc('crawl/state').update({note:$('eNote').value.trim()}).catch(()=>warn("Couldn't save the note."));
+  else if(d.sv){const id=d.sv;db.doc('pubs/'+id).update({name:$('n_'+id).value.trim(),address:$('a_'+id).value.trim()}).then(()=>{b.textContent='Saved';setTimeout(()=>{b.blur();render()},800)}).catch(()=>warn("Couldn't save that pub."))}
+  else if(d.del){b.blur();db.doc('pubs/'+d.del).delete().catch(()=>warn("Couldn't remove that pub."))}
+  else if(d.up){const i=+d.up;if(i<1)return;const x=pubs[i],y=pubs[i-1];b.blur();
+    await db.doc('pubs/'+x.id).update({order:y.order});await db.doc('pubs/'+y.id).update({order:x.order})}
+  else if(b.id==='addPub'){const id='p'+Date.now().toString(36);b.blur();
+    db.doc('pubs/'+id).set({name:'New pub',address:'Manchester',order:(pubs.at(-1)?.order||0)+1}).catch(()=>warn("Couldn't add a pub."))}
+  else if(b.id==='addP'){const n=$('newP').value.trim();if(!n)return;const id='u'+Date.now().toString(36);
+    db.doc('people/'+id).set({name:n,order:(people.at(-1)?.order||0)+1,pub:'',at:0}).then(()=>$('newP').value='').catch(()=>warn("Couldn't add them."))}
+  else if(d.delp){b.blur();db.doc('people/'+d.delp).delete().catch(()=>warn("Couldn't remove them."))}
+});
+
+$('who').addEventListener('change',()=>{me=$('who').value;try{localStorage.setItem('crawlMe',me)}catch(e){}warn('');render()});
+$('buyer').addEventListener('change',()=>{$('buyer').dataset.touched='1'});
+
+$('rf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const by=$('buyer').value;
+  if(!by){$('buyer').focus();return warn("Pick who's buying.")}
+  const amount=Math.round(parseFloat($('amt').value)*100)/100, drinks=parseInt($('drk').value,10);
+  if(!(amount>0)){$('amt').focus();return warn('Enter what the round cost.')}
+  warn('');
+  const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{await db.doc('rounds/'+id).set({by,nick:nameOf(by),amount,drinks:drinks>0?drinks:0,pub:state.current||'',at:Date.now()});
+    $('amt').value='';$('drk').value='';delete $('buyer').dataset.touched;render()}
+  catch(err){fail("Couldn't log that round.")()}
+});
+
+setInterval(render,30000);
+
+try{await seedIfEmpty()}catch(e){console.warn(e)}
+db.collection('pubs').onSnapshot(s=>{clearTimeout(loadTimer);pubs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));render()},()=>warn("Couldn't load the route."));
+db.doc('crawl/state').onSnapshot(s=>{state=s.exists?{...s.data()}:{};render()},()=>{});
+db.collection('people').onSnapshot(s=>{people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));render()},()=>{});
+db.collection('rounds').onSnapshot(s=>{rounds={};s.docs.forEach(d=>rounds[d.id]=d.data());render()},()=>{});
+</script>
+</body>
+</html>
